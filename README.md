@@ -27,7 +27,7 @@ It was trained on 2025 (338,023 pitches, 3,850 starts) and tested on 2026, which
 
 ## How the body lines are made
 
-A pose model (MediaPipe) finds the joints in every frame of the center-field camera. The path of each joint is then cleaned with rules a real arm has to follow, and drawn on the exact video frame it came from.
+A pose model (MediaPipe) finds the joints in every frame of the center-field camera. In the fast part of the delivery each frame is read up to ten more times (other crops, mirrored, tilted), and the readings that agree carry more weight. Both arms are then solved together to keep them from trading places, and the lines are drawn on the exact video frame they came from. The release frame of every clip was checked by eye. In the blurriest frames, just before release, the arm lines can still be off for an instant.
 
 ## Built with
 

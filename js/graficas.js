@@ -1,7 +1,7 @@
 /* Gráficas del tablero, en SVG. Todo mide en pixeles reales del panel para que la letra no se encoja. */
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const sg = (v, d = 1) => v == null ? '' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const sg = (v, d = 1) => { if (v == null) return ''; const r = +v.toFixed(d); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(d) };
 const media = a => { a = a.filter(x => x != null); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null };
 const suave = (a, h = 4) => { const k = Math.pow(.5, 1 / h); let s = 0, w = 0; return a.map(v => { s *= k; w *= k; if (v != null) { s += v; w += 1 } return w > .4 ? s / w : null }) };
 /* cuánto empuja cada cosa hacia el cansancio: −1 fresco … +1 cansado → color térmico */
@@ -48,7 +48,7 @@ function temporada(el, P, sel, t, conVideo) {
   // los nombres de los renglones se quedan fijos a la izquierda aunque se deslice la tabla
   const et = (y, a) => `<text x="0" y="${y}" font-size="14.5" style="fill:#14181d;font-weight:650">${a}</text>`; q += et(y1 - hB / 2 + 5, t.carga) + et(yL + 48, chico ? t.filas[6] : t.runs); for (let e = 1; e <= ne; e++) q += `<text x="${iz - 9}" y="${yE + (e - 1) * hE + 17.5}" font-size="14" text-anchor="end">${e === 1 ? t.ent + ' ' : ''}${e}</text>`;
   s += `<rect x="${x(sel)}" y="0" width="${cw}" height="${H}" fill="#e6ebee"/>`;
-  G.forEach((g, i) => { const X = x(i), h = g.N / mxN * hB, f = g.fin == null ? '#c3cbd1' : termo(g.fin), yo = i === sel; s += `<rect x="${X + 2.5}" y="${y1 - h}" width="${cw - 5}" height="${h}" fill="${f}"/>`; if (yo) s += `<text x="${X + cw / 2}" y="${y1 - h - 5}" font-size="14" text-anchor="middle" style="fill:#14181d;font-weight:750">${g.N}</text>`;
+  G.forEach((g, i) => { const X = x(i), h = g.N / mxN * hB, f = g.fin == null ? '#c3cbd1' : termo(g.fin), yo = i === sel; s += `<rect x="${X + 2.5}" y="${y1 - h}" width="${cw - 5}" height="${h}" fill="${f}"/>`; if (yo) s += `<text x="${X + cw / 2}" y="${y1 - h - 5}" font-size="${g.N > 99 ? 13 : 14}" text-anchor="middle" style="fill:#14181d;font-weight:750${g.N > 99 ? ';font-stretch:74%' : ''}">${g.N}</text>`;
     for (let e = 1; e <= ne; e++) { const z = g.ent.find(z => z[0] === e), Y = yE + (e - 1) * hE; s += z ? `<rect x="${X + 1.2}" y="${Y + 1.2}" width="${cw - 2.4}" height="${hE - 2.4}" fill="${z[2] == null ? '#e3e7ea' : termo(z[2])}"/>${yo && z[2] != null ? `<text x="${X + cw / 2}" y="${Y + 17.5}" font-size="14" text-anchor="middle" style="fill:${tintaSobre(z[2])};font-weight:750">${z[2]}</text>` : ''}` : `<rect x="${X + cw / 2 - 1.5}" y="${Y + hE / 2 - 1.5}" width="3" height="3" fill="#c3cbd1"/>` }
     s += `<image href="img/lo/${LOGO[g.op]}.svg" x="${X + cw / 2 - 11}" y="${yL + 3}" width="22" height="22"/><text x="${X + cw / 2}" y="${yL + 48}" font-size="14" text-anchor="middle" style="fill:${g.r >= 4 ? '#c8161d' : '#14181d'};font-weight:${g.r >= 4 ? 800 : 600}">${g.r}</text>`; if (conVideo.has(g.pk)) s += `<path d="M${X + cw / 2 - 4} 4v12l10-6z" fill="var(--cab)" stroke="#14181d" stroke-width=".8"/>` });
   s += `<rect x="${x(sel) + 1}" y="1" width="${cw - 2}" height="${H - 2}" fill="none" stroke="#14181d" stroke-width="2.4"/>`; G.forEach((g, i) => s += `<rect data-j="${i}" x="${x(i)}" y="0" width="${cw}" height="${H}" fill="transparent"/>`);

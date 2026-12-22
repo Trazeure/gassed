@@ -3,6 +3,8 @@
 /* tiempo del archivo ↔ cuadro del momento. Los archivos de MLB no empiezan en cero y algunos traen huecos de tiempo; m.off y m.sal son los medidos en cada archivo */
 const cuadroDe = (m, t) => { let f = (t - (m.off || 0)) * m.fps; for (const [i, e] of m.sal || []) if (f > i) f = Math.max(i, f - e * m.fps); return f };
 const tiempoDe = (m, f) => { let t = (m.off || 0) + f / m.fps; for (const [i, e] of m.sal || []) if (f > i) t += e; return t };
+/* primer cuadro que se reproduce: donde empieza la toma del lanzamiento. Antes de eso algunas transmisiones traen la jugada anterior */
+const desde = m => Math.max(0, m.k0 + Math.max(0, m.K.findIndex(Boolean)));
 /* carga un archivo en un <video>; contesta false si no se pudo */
 const carga = (v, u) => new Promise(r => { let ya = 0; const fin = ok => { if (ya) return; ya = 1; clearTimeout(q); v.removeEventListener('loadeddata', si); v.removeEventListener('error', no); r(ok) }, si = () => fin(true), no = () => { v.dataset.u = ''; fin(false) }, q = setTimeout(() => fin(v.readyState >= 2), 15000); v.addEventListener('loadeddata', si); v.addEventListener('error', no); v.src = u; v.dataset.u = u; v.load() });
 const lleva = (v, t) => new Promise(r => { if (Math.abs(v.currentTime - t) < .002 && v.readyState >= 2) return r(); let ya = 0; const fin = () => { if (ya) return; ya = 1; v.removeEventListener('seeked', fin); r() }; v.addEventListener('seeked', fin); v.currentTime = t; setTimeout(fin, 9000) });
@@ -26,7 +28,7 @@ const Video_ = (() => {
   function pinta(t) {
     if (gr) return dibuja(gr[0], gr[0].naturalWidth, gr[1]); if (!m) return; const v = V[act], hay = vivo && v.readyState >= 2; if (!hay && !(post && post.complete && post.naturalWidth)) return; if (hay) ult = t ?? v.currentTime; const f = hay ? cuadroDe(m, ult) : m.rel;
     if (hay && !v.paused && !fino && f >= m.nf - 1) { acaba(); return }
-    if (hay && !v.paused) { const d = (f - m.rel) / m.fps, q = !st.lento ? 1 : d > -.3 && d < .16 ? .25 : d >= .16 && d < .42 ? .5 : 1; if (v.playbackRate !== q) v.playbackRate = q }
+    if (hay && !v.paused) { const d = (f - m.rel) / m.fps, q = !st.lento ? 1 : d > -.04 && d < .2 ? .22 : d >= .2 && d < .42 ? .5 : d < 0 && (m.rel - desde(m)) / m.fps < .75 ? ((m.rel - desde(m)) / m.fps < .4 ? .3 : .5) : 1; if (v.playbackRate !== q) v.playbackRate = q }
     dibuja(hay ? v : post, hay ? v.videoWidth : post.naturalWidth, f); if (hay && !llego && f >= m.rel + .43 * m.fps) { llego = true; on.llega && on.llega(i) }
   }
   function dibuja(src, ancho, f) {
@@ -36,29 +38,31 @@ const Video_ = (() => {
   async function ve(j, arranca = true) {
     const q = L[j]; if (!q) return; const mi = ++turno; V[act].pause(); const ot = V[1 - act], v = ot.dataset.u === q.u ? ot : V[act].dataset.u === q.u ? V[act] : ot; vivo = false; llego = fino = false; m = q; i = j; ult = null; post = new Image(); post.onload = () => { if (mi === turno && !vivo) pinta(null) }; post.src = q.p; on.empieza && on.empieza(j); on.espera && on.espera(true);
     let ok = true; if (v.dataset.u !== q.u) ok = await carga(v, q.u); else if (v.readyState < 2) ok = await new Promise(r => { const s = () => r(true); v.addEventListener('loadeddata', s, { once: true }); v.addEventListener('error', () => r(false), { once: true }); setTimeout(() => r(v.readyState >= 2), 15000) }); if (mi !== turno) return;
-    if (ok) await lleva(v, tiempoDe(q, arranca ? 0 : q.rel) + .3 / q.fps); if (mi !== turno) return; on.espera && on.espera(false); if (!ok) { on.falla && on.falla(j); return }
+    if (ok) await lleva(v, tiempoDe(q, arranca ? desde(q) : q.rel) + .3 / q.fps); if (mi !== turno) return; on.espera && on.espera(false); if (!ok) { on.falla && on.falla(j); return }
     act = V.indexOf(v); vivo = true; v.playbackRate = 1; v.muted = !st.sonido; pinta(v.currentTime); sigueCuadros(mi);
     if (arranca) { try { await v.play() } catch (e) { v.muted = true; try { await v.play() } catch (_) { if (mi === turno) { await lleva(v, tiempoDe(q, q.rel) + .3 / q.fps); on.bloqueo && on.bloqueo() } } } } if (mi !== turno) return;
-    const nx = L[j + 1], w = V[1 - act]; if (nx && arranca) { if (w.dataset.u !== nx.u) { w.preload = innerWidth < 760 ? 'metadata' : 'auto'; w.muted = true; const x = await carga(w, nx.u); if (!x || mi !== turno) return } w.currentTime = tiempoDe(nx, 0) + .3 / nx.fps }
+    const nx = L[j + 1], w = V[1 - act]; if (nx && arranca) { if (w.dataset.u !== nx.u) { w.preload = innerWidth < 760 ? 'metadata' : 'auto'; w.muted = true; const x = await carga(w, nx.u); if (!x || mi !== turno) return } w.currentTime = tiempoDe(nx, desde(nx)) + .3 / nx.fps }
   }
   return { st, inicia, ve, pinta: () => pinta(ult), graba(j, img, f) { turno++; V.forEach(v => v.pause()); vivo = false; m = L[j]; i = j; gr = [img, f]; pinta() }, lista(l) { turno++; V.forEach(v => v.pause()); L = l; m = null; i = -1; ult = null; vivo = false }, get i() { return i }, get m() { return m }, get v() { return V[act] }, get vivo() { return vivo }, get f() { return m && vivo ? cuadroDe(m, ult) : null }, pausa() { V[act].pause() }, sigue() { return vivo && !fino ? V[act].play().catch(() => { }) : null }, sonido(s) { st.sonido = s; V[act].muted = !s } }
 })();
 
+/* cuadros seguidos con el cuerpo a la vista antes de soltar la bola (en la misma toma) */
+const ventaja = m => { let i = m.rel - m.k0; while (i > 0 && m.K[i - 1]) i--; return m.rel - m.k0 - i - (i > 0 || m.k0 > 0 ? 3 : 0) };
 /* dos lanzamientos del mismo juego, sincronizados al soltar la bola */
 const Par = (() => {
-  let A = null, viva = 0; const ANT = 62, DES = 24, VEL = .3;
+  let A = null, viva = 0; const ANT = 62, DES = 34, vel = d => d < -14 ? .45 : d < 6 ? .22 : .4;
   async function pone(cs, ms, zurdo, visibles) {
     const mi = ++viva, espera = q => new Promise(r => setTimeout(r, q)); if (A) A.v.forEach(suelta); A = null; const T = ms.map(m => m.med.T), P0 = ms.map(m => Object.assign(new Image(), { src: m.p }));
-    const reg = ms.map((m, j) => { const P = puntos(m, m.rel), h = [(P[7][0] + P[8][0]) / 2, (P[7][1] + P[8][1]) / 2], w = 4.5 * T[j], al = w * .9; return [Math.max(0, Math.min(1280 - w, h[0] - w * .48)), Math.max(0, Math.min(720 - al, h[1] - al * .56)), w, al] }); A = { cs, ms, v: [], zurdo, reg, P0 };
+    const reg = ms.map((m, j) => { const P = puntos(m, m.rel), h = [(P[7][0] + P[8][0]) / 2, (P[7][1] + P[8][1]) / 2], w = 4.7 * T[j], al = w * .9; return [Math.max(0, Math.min(1280 - w, h[0] - w * .48)), Math.max(0, Math.min(720 - al, h[1] - al * .56)), w, al] }); A = { cs, ms, v: [], zurdo, reg, P0 };
     P0.forEach((p, j) => { const q = () => { if (mi === viva && !A.v[j]) dib(j, ms[j].rel) }; if (p.complete) q(); else p.onload = q });
     while (mi === viva && !visibles()) await espera(300); if (mi !== viva) return;
     const v = [0, 1].map(() => Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' })), ok = await Promise.all(v.map((x, j) => carga(x, ms[j].u))); if (mi !== viva) { v.forEach(suelta); return } if (ok.includes(false)) { v.forEach(suelta); return }
-    const f0 = ms.map(m => Math.max(0, m.rel - Math.min(ANT, ...ms.map(q => q.rel - Math.max(0, q.k0))))), exacto = 'requestVideoFrameCallback' in HTMLVideoElement.prototype; await Promise.all(v.map((x, j) => lleva(x, tiempoDe(ms[j], ms[j].rel) + .3 / ms[j].fps))); if (mi !== viva) { v.forEach(suelta); return } A.v = v; [0, 1].forEach(j => dib(j, ms[j].rel));
+    const f0 = ms.map(m => Math.max(0, m.rel - Math.min(ANT, ...ms.map(ventaja)))), exacto = 'requestVideoFrameCallback' in HTMLVideoElement.prototype; await Promise.all(v.map((x, j) => lleva(x, tiempoDe(ms[j], ms[j].rel) + .3 / ms[j].fps))); if (mi !== viva) { v.forEach(suelta); return } A.v = v; [0, 1].forEach(j => dib(j, ms[j].rel));
     if (exacto) v.forEach((x, j) => { const f = (_, d) => { if (mi !== viva) return; dib(j, cuadroDe(ms[j], d.mediaTime)); x.requestVideoFrameCallback(f) }; x.requestVideoFrameCallback(f) });
     while (mi === viva) {
       if (!visibles()) { v.forEach(x => x.pause()); await espera(350); continue }
-      await Promise.all(v.map((x, j) => lleva(x, tiempoDe(ms[j], f0[j]) + .3 / ms[j].fps))); if (mi !== viva) return; v.forEach(x => { x.playbackRate = VEL }); await Promise.all(v.map(x => x.play().catch(() => { })));
-      const ini = performance.now(); while (mi === viva && visibles() && performance.now() - ini < 9000) { if (!exacto) [0, 1].forEach(j => dib(j, cuadroDe(ms[j], v[j].currentTime))); if (v.some((x, j) => x.ended || cuadroDe(ms[j], x.currentTime) > ms[j].rel + DES)) break; await new Promise(requestAnimationFrame) }
+      await Promise.all(v.map((x, j) => lleva(x, tiempoDe(ms[j], f0[j]) + .3 / ms[j].fps))); if (mi !== viva) return; v.forEach(x => { x.playbackRate = vel(-99) }); await Promise.all(v.map(x => x.play().catch(() => { })));
+      const ini = performance.now(); while (mi === viva && visibles() && performance.now() - ini < 11000) { if (!exacto) [0, 1].forEach(j => dib(j, cuadroDe(ms[j], v[j].currentTime))); const q = vel(cuadroDe(ms[0], v[0].currentTime) - ms[0].rel); if (v[0].playbackRate !== q) v.forEach(x => { x.playbackRate = q }); if (v.some((x, j) => x.ended || cuadroDe(ms[j], x.currentTime) > ms[j].rel + DES)) break; await new Promise(requestAnimationFrame) }
       v.forEach(x => x.pause()); await espera(1100)
     }
   }
