@@ -27,7 +27,11 @@ It was trained on 2025 (338,023 pitches, 3,850 starts) and tested on 2026, which
 
 ## How the body lines are made
 
-A pose model (MediaPipe) finds the joints in every frame of the center-field camera. In the fast part of the delivery each frame is read up to ten more times (other crops, mirrored, tilted), and the readings that agree carry more weight. Both arms are then solved together to keep them from trading places, and the lines are drawn on the exact video frame they came from. The release frame of every clip was checked by eye. In the blurriest frames, just before release, the arm lines can still be off for an instant.
+A pose model (MediaPipe) finds the joints in every frame of the center-field camera. In the fast part of the delivery each frame is read up to ten more times (other crops, mirrored, tilted), and the readings that agree carry more weight. Both arms are then solved together to keep them from trading places, and the lines are drawn on the exact video frame they came from. The release frame of every clip was checked by eye. In the blurriest frames, just before release, the arm lines can still be off for an instant. While the glove covers the throwing hand, that wrist is an estimate. Right after release the throwing arm goes behind his body, where the camera cannot see it, so its line is removed instead of guessed.
+
+## How the ball path is made
+
+Statcast gives the shape of the flight: release point, speed and acceleration in three dimensions. The video says where that flight is on the screen: the ball is searched in every frame, and the path is fitted to the sightings that agree with each other. The ball was found in 90% of the frames of its flight, and the path passes 0.7 pixels from it on average, in a 1280×720 picture. The numbers under the video count up when the ball gets to the glove or the bat. All 222 clips were matched with the pitch log by speed, batter and count, using the TV score box when it was visible.
 
 ## Built with
 
