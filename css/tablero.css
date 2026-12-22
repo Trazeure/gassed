@@ -1,5 +1,10 @@
 @font-face{font-family:Archivo;src:url(../fonts/Archivo.woff) format('woff');font-weight:100 900;font-stretch:62% 100%;font-display:swap}
 @font-face{font-family:Anton;src:url(../fonts/Anton.woff) format('woff');font-display:swap}
+/* letras coreanas y japonesas: mismos nombres de familia, así que el navegador solo las baja cuando la página las usa */
+@font-face{font-family:Archivo;src:url(../fonts/ko-texto.woff) format('woff');font-weight:100 900;font-stretch:62% 100%;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7AF}
+@font-face{font-family:Anton;src:url(../fonts/ko-titulo.woff) format('woff');font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7AF}
+@font-face{font-family:Archivo;src:url(../fonts/ja-texto.woff) format('woff');font-weight:100 900;font-stretch:62% 100%;font-display:swap;unicode-range:U+3000-30FF,U+3400-4DBF,U+4E00-9FFF,U+FF00-FFEF}
+@font-face{font-family:Anton;src:url(../fonts/ja-titulo.woff) format('woff');font-display:swap;unicode-range:U+3000-30FF,U+3400-4DBF,U+4E00-9FFF,U+FF00-FFEF}
 /* Los colores vienen del uniforme del equipo (js/equipos.js). Es el mismo tablero de día y de noche. */
 :root{color-scheme:light;--campo:#0a2850;--alto:#134a8e;--cab:#134a8e;--cabT:#fff;--ac:#e8291c;--acT:#fff;--raya:transparent;--p:#fff;--p2:#f1f3f4;--t:#14181d;--t2:#515b65;--l:#d5dadd;--sobre:#fff}
 *{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
@@ -10,7 +15,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .barra{display:flex;align-items:stretch;gap:0;background:#0c0f12;color:#fff;min-height:60px}
 .marca{font:400 31px/1 Anton,Impact,sans-serif;color:#fff;text-decoration:none;padding:0 6px 0 20px;display:flex;align-items:center}.lema{display:flex;align-items:center;font-size:14px;font-weight:600;color:#c3cbd2;padding:4px 16px 0 6px;white-space:nowrap}
 .rota{flex:1;display:flex;overflow-x:auto;scrollbar-width:none}.rota button{flex:1 0 auto;min-width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 9px 6px;font-size:14px;font-weight:650;color:#d6dce1;border-top:4px solid transparent}.rota img{width:24px;height:24px;object-fit:contain}.rota button:hover{background:#1b2127;color:#fff}.rota button[aria-pressed=true]{background:var(--alto);color:#fff;border-top-color:var(--ac)}
-.idi{display:flex;margin-left:auto}.idi button{min-width:46px;font-weight:700;font-size:14px;color:#c3cbd2}.idi button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -4px 0 var(--ac)}
+.idi{display:flex;margin-left:auto}.idi button{min-width:42px;padding:0 7px;font-weight:700;font-size:14px;color:#c3cbd2;white-space:nowrap}.idi button:is([lang=ko],[lang=ja]){font:700 13.5px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif}.idi button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -4px 0 var(--ac)}
 /* tablero */
 .tab{display:grid;grid-template-columns:300px repeat(9,minmax(0,1fr)) 336px;gap:14px;max-width:1620px;margin:0 auto;padding:14px 16px 8px}
 .p{background:var(--p);display:flex;flex-direction:column}.ficha{grid-column:1}.video{grid-column:2/11}.med{grid-column:11}.ancho{grid-column:1/-1}
@@ -40,10 +45,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .riel{position:relative;height:24px;margin:16px 0 0;background:linear-gradient(90deg,rgb(22,82,200),rgb(88,150,232) 25%,rgb(226,228,232) 50%,rgb(246,148,104) 72%,rgb(222,52,38) 90%,rgb(168,14,22))}.riel i{position:absolute;top:-7px;bottom:-7px;width:6px;margin-left:-3px;background:var(--t);box-shadow:0 0 0 2px #fff}.regla{position:relative;height:25px;font-size:13px;font-weight:600;color:var(--t2)}.regla span{position:absolute;top:7px;transform:translateX(-50%)}.regla span::before{content:"";position:absolute;left:50%;top:-7px;height:6px;border-left:1.5px solid var(--t2)}.regla span:first-child{transform:none}.regla span:first-child::before{left:0}.regla span:last-child{transform:translateX(-100%)}.regla span:last-child::before{left:100%}
 .call{font:400 24px/1.1 Anton,Impact,sans-serif;padding:10px 14px 9px;margin:10px -14px 0;color:var(--ct,#fff);background:var(--c,#14181d);transition:background-color .3s}
 .sub{font-size:15px;font-weight:700;margin:14px 0 7px;display:flex;justify-content:space-between;gap:8px}.sub em{font-style:normal;font-weight:550;color:var(--t2);font-size:14px}
-.mot{display:grid;gap:7px}.mot div{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center;font-size:15px;font-weight:650;line-height:1.15}.mot small{display:block;font-size:14px;font-weight:550;color:var(--t2)}.mot small em{font-style:normal;font-weight:700;color:#b3121c;margin-left:6px}.mot s{height:15px;background:var(--p2);position:relative;text-decoration:none;display:block}.mot s::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#8a949d;z-index:1}.mot i{position:absolute;top:0;bottom:0}
+.mot{display:grid;gap:7px}.mot div{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center;font-size:15px;font-weight:650;line-height:1.15}.mot small{display:block;font-size:14px;font-weight:550;color:var(--t2)}.mot small em{white-space:nowrap;font-style:normal;font-weight:700;color:#b3121c;margin-left:6px}.mot s{height:15px;background:var(--p2);position:relative;text-decoration:none;display:block}.mot s::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#8a949d;z-index:1}.mot i{position:absolute;top:0;bottom:0}
 .ejes{display:flex;justify-content:flex-end;font-size:13px;color:var(--t2);font-weight:550;margin-top:4px}.ejes span{width:104px;display:flex;justify-content:space-between}.ejes i{font-style:normal}
 .call small{display:block;font:650 14.5px/1.2 Archivo,sans-serif;margin-top:5px}.num i{font-style:normal}
-.sig{display:flex;flex-wrap:wrap;gap:4px 15px;align-items:baseline;font-size:15px;font-weight:600}.sig b{font:400 21px/1 Anton,Impact,sans-serif;margin-right:4px}.sig .mal b{color:#c8161d}td.mal{color:#c8161d}
+.sig{display:flex;flex-wrap:wrap;gap:4px 15px;align-items:baseline;font-size:15px;font-weight:600}.sig b{font:400 21px/1 Anton,Impact,sans-serif;margin-right:4px}.sig .mal b{color:#c8161d}.sig .pre b{margin:0 1px 0 3px}td.mal{color:#c8161d}
 /* tablas técnicas */
 .desl{overflow-x:auto;scrollbar-width:thin}.ls{border-collapse:separate;border-spacing:2px;width:100%;font-size:15px}.ls th{font-weight:600;color:var(--t2);font-size:14px;padding:2px 6px}.ls td,.ls th{text-align:center}.ls tr>*:first-child{text-align:left;white-space:nowrap;font-weight:600;color:var(--t);width:1%;padding-right:14px}.ls td{background:var(--p2);height:31px;font-weight:650;min-width:44px}.ls tr.fa td{height:40px;font:400 20px/1 Anton,Impact,sans-serif}.ls td.v{background:none}.ls td.on{box-shadow:0 0 0 2.5px var(--t)}
 .leg{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;font-size:14px;font-weight:550;color:var(--t2)}.leg i{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px}.leg .ra{width:120px;height:11px;margin:0 6px;background:linear-gradient(90deg,rgb(22,82,200),rgb(88,150,232) 25%,rgb(226,228,232) 50%,rgb(246,148,104) 72%,rgb(222,52,38) 90%,rgb(168,14,22))}
@@ -102,3 +107,16 @@ svg text{font-family:Archivo,"Arial Narrow",sans-serif;font-weight:600;fill:var(
 @container (max-width:312px){.tele{grid-template-columns:repeat(2,1fr)}.tele div:nth-child(odd){border-left:0}.tele div:nth-child(4){border-left:1px solid #2a3138}}
 @media (max-width:330px){.cmp{font-size:14px}.cmp th{font-size:13px;padding:0 2px 2px}.cmp td{padding:0 3px}}
 @media (max-width:305px){.niv{gap:6px 9px;font-size:12.5px;letter-spacing:-.01em}}
+/* letra japonesa apretada (palt) en títulos y etiquetas, como en la prensa deportiva */
+html:lang(ja) :is(h1,h2,.cab,.rota,.tele,.mandos,.paso,.stats,.dat,.num,.call,.mot,.sub,.sig,.niv,.ls,.ars,.cmp,.ban,.fir,.leg,.tira,.lema,svg text){font-feature-settings:"palt"}
+/* cuatro idiomas. Coreano: las palabras no se parten; japonés: la línea se corta donde toca */
+html:lang(ko) body{word-break:keep-all;overflow-wrap:break-word}html:lang(ko) :is(p,small,li,.cab,.leg){overflow-wrap:anywhere}html:lang(ja) body{line-break:strict;overflow-wrap:break-word}
+html:is(:lang(ko),:lang(ja)) :is(.ban td,.ls td,.ars td,.tele span,.mot div>span,.fir span,.fir b){white-space:nowrap}html:is(:lang(ko),:lang(ja)) .cmp td:first-child{word-break:keep-all}html:is(:lang(ko),:lang(ja)) .mot small{white-space:normal}
+html:is(:lang(ko),:lang(ja)) .mandos button{white-space:nowrap}
+@media (max-width:760px){html:is(:lang(ko),:lang(ja)) .cmp{font-size:14px}html:is(:lang(ko),:lang(ja)) .cmp td{padding:0 3px}html:is(:lang(ko),:lang(ja)) .cmp td:first-child{padding-left:6px}html:is(:lang(ko),:lang(ja)) .ars{font-size:14px}html:is(:lang(ko),:lang(ja)) .ars td{padding:0 3px}html:is(:lang(ko),:lang(ja)) .ars td i{margin-right:5px}html:is(:lang(ko),:lang(ja)) .ars s{margin:0 4px;border-width:4px 0 4px 6px}}
+html:is(:lang(ko),:lang(ja)) .como,html:is(:lang(ko),:lang(ja)) .pru p{line-height:1.6}
+/* el encabezado con los cuatro idiomas: entre 1041 y 1160 los pitchers bajan a su propio renglón; hasta 1400 van más juntos */
+@media (min-width:1041px) and (max-width:1160px){.barra{flex-wrap:wrap;min-height:0}.marca{padding:9px 18px}.rota{order:3;flex:0 0 100%;border-top:1px solid #2a3138}.idi button{min-height:48px}}
+@media (min-width:1161px) and (max-width:1400px){.lema{display:none}.marca{padding-right:14px}.rota button{min-width:70px;padding-inline:5px}}
+@media (max-width:760px){.idi button{min-width:38px;padding:0 6px}}
+@media (max-width:330px){.marca{font-size:24px;padding:8px 8px 8px 12px}.idi button{min-width:32px;padding:0 5px;font-size:13px}.idi button:is([lang=ko],[lang=ja]){font-size:13px}}
