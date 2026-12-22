@@ -78,7 +78,7 @@ function para() { S.play = false; S.turno++; if (S.sigue) { const f = S.sigue; S
 function alClip(k, corre = true) { const m = S.M[k], J = S.J; if (!m) return; S.k = k; const n = m.n; Video_.st.med = J.me[n - 1]; muestra(true); return Video_.ve(k, corre) }
 function va(n, k) { para(); S.toco = true; k = k ?? S.M.findIndex(m => m.n === n); if (k >= 0) { S.n = S.M[k].n; pintaN(); alClip(k, !quieto.matches || S.toco) } else { S.n = n; S.k = -1; muestra(false); pintaN() } }
 async function reproduce() {
-  if (S.play) { para(); Video_.pausa(); return } if (!S.toco || S.n >= S.J.N) S.n = 0; S.toco = true; S.play = true; const mi = ++S.turno; pintaMandos(); if (S.M.length && S.n < S.M[0].n && !S.enVideo) muestra(true);
+  if (S.play) { para(); Video_.pausa(); return } Video_.corta(); if (!S.toco || S.n >= S.J.N) S.n = 0; else if (S.enVideo && S.k >= 0 && S.M[S.k].n === S.n) S.n--; S.toco = true; S.play = true; const mi = ++S.turno; pintaMandos(); if (S.M.length && S.n < S.M[0].n && !S.enVideo) muestra(true);
   while (S.play && mi === S.turno && S.n < S.J.N) { const n = S.n + 1, k = S.M.findIndex(m => m.n === n); if (k >= 0) { if (S.n) pintaN(false); pintaPaso(n, false); await new Promise(r => { S.sigue = r; alClip(k); setTimeout(() => { if (S.sigue === r) { S.sigue = null; r() } }, 21000) }); if (mi !== S.turno) return; S.n = n; pintaN() } else { S.n = n; pintaN(); await duerme(S.M.length ? 90 : 130) } }
   if (mi === S.turno) { S.play = false; pintaMandos() }
 }
